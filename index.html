@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Для тебя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+/* ===== КАК РЕДАКТИРОВАТЬ =====
+   1. Тексты — прямо в HTML ниже (ищи комментарии «ТЕКСТ»).
+   2. Фото — положи файлы в папку photos/ с именами 1.jpg, 2.jpg, 3.jpg.
+      Пока файла нет — показывается заглушка.
+   ============================= */
+:root{
+  --night:#2a0f1f; --wine:#4a1730; --rose:#e8a6b6; --blush:#f7dfe4;
+  --gold:#e3c07a; --ink:#fff3f0;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Cormorant Garamond",Georgia,serif; font-size:1.3rem; line-height:1.7;
+  color:var(--ink); background:var(--night);
+  background-image:radial-gradient(ellipse at 50% 0%,#6b2142 0%,transparent 60%),
+                   radial-gradient(ellipse at 50% 100%,#5a1c38 0%,transparent 55%);
+  background-attachment:fixed; overflow-x:hidden;
+}
+#petals{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6rem 1.5rem;text-align:center}
+h1,h2{font-family:"Marck Script",cursive;font-weight:400;color:var(--blush);line-height:1.15}
+h1{font-size:clamp(3.4rem,13vw,7.5rem);text-shadow:0 0 40px rgba(232,166,182,.45)}
+h2{font-size:clamp(2.3rem,7vw,3.6rem);margin-bottom:2rem}
+.sub{font-style:italic;font-size:1.5rem;color:var(--rose);margin-top:1.2rem}
+.hint{position:absolute;bottom:2rem;color:var(--rose);font-style:italic;opacity:.8;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+.heart-line{color:var(--gold);letter-spacing:.6em;margin-top:1.5rem}
+
+.letter{max-width:34rem;text-align:left;display:none;background:#fff4f1;color:var(--wine);padding:2.5rem 2rem;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.letter.show{display:block;animation:unfold 1.2s both}
+.letter.show p{animation:fade 1s both;animation-delay:calc(var(--i)*.35s + .5s)}
+@keyframes unfold{from{opacity:0;transform:translateY(40px) scaleY(.8)}}
+.envelope{display:flex;flex-direction:column;align-items:center;gap:2.5rem;transition:opacity .6s}
+.envelope.gone{opacity:0}
+.env-wrap{position:relative;width:min(22rem,86vw);height:14rem;perspective:900px;cursor:pointer}
+.env-wrap>*{position:absolute}
+.back{inset:0;background:#d98ea2;border-radius:6px;box-shadow:0 18px 45px rgba(0,0,0,.5)}
+.paper{left:8%;right:8%;top:8%;bottom:8%;background:#fff4f1;z-index:2;transition:transform .9s .5s;display:flex;align-items:center;justify-content:center;font-family:"Marck Script",cursive;font-size:1.6rem;color:#8a3a55}
+.front{inset:0;background:#f0b9c6;z-index:3;border-radius:6px;clip-path:polygon(0 100%,0 38%,50% 66%,100% 38%,100% 100%)}
+.flap{left:0;right:0;top:0;height:66%;background:#f7c9d4;z-index:4;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s}
+.seal{left:50%;top:48%;transform:translateX(-50%);z-index:5;width:2.6rem;height:2.6rem;border-radius:50%;background:#b8324f;color:#ffd9e0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:opacity .3s}
+.open .flap{transform:rotateX(180deg);z-index:1;transition:transform .9s,z-index 0s .45s}
+.open .seal{opacity:0}
+.open .paper{transform:translateY(-55%)}
+.open-btn{font-size:1.4rem;padding:.9rem 2.6rem;background:var(--rose);color:var(--night);font-weight:600;animation:bob 2.6s ease-in-out infinite}
+.letter p{margin-bottom:1.3rem}
+.letter h2{color:#8a3a55}
+.letter .sign{font-family:"Marck Script",cursive;font-size:2.2rem;color:var(--gold);text-align:right;margin-top:2rem}
+
+.gallery{display:flex;flex-wrap:wrap;gap:2.2rem;justify-content:center;max-width:60rem}
+.frame{width:min(17rem,80vw);background:var(--ink);padding:.8rem .8rem 1rem;color:var(--wine);
+  box-shadow:0 14px 40px rgba(0,0,0,.45);transition:transform .35s}
+.frame:nth-child(odd){transform:rotate(-2.5deg)}
+.frame:nth-child(even){transform:rotate(2deg) translateY(1rem)}
+.frame:nth-child(3){transform:rotate(-1deg)}
+.frame:hover{transform:rotate(0) scale(1.04)}
+.photo{aspect-ratio:3/4;background:linear-gradient(135deg,#f3c9d2,#d98ea2);position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;font-style:italic;color:#8a3a55}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame figcaption{font-family:"Marck Script",cursive;font-size:1.5rem;margin-top:.6rem}
+
+.reasons{list-style:none;max-width:32rem;padding:0;text-align:left}
+.reasons li{padding:.9rem 0 .9rem 2.2rem;position:relative;border-bottom:1px solid rgba(232,166,182,.25)}
+.reasons li::before{content:"♥";position:absolute;left:0;color:var(--rose)}
+
+.question p.big{font-family:"Marck Script",cursive;font-size:clamp(2rem,6vw,3.2rem);color:var(--blush);max-width:36rem;line-height:1.3}
+.btns{display:flex;gap:1.2rem;margin-top:2.5rem;flex-wrap:wrap;justify-content:center;min-height:4rem}
+button{font:inherit;font-size:1.25rem;border-radius:3rem;padding:.8rem 2.2rem;cursor:pointer;border:1px solid var(--rose);
+  background:transparent;color:var(--blush);transition:background .25s,transform .25s}
+button:hover{background:rgba(232,166,182,.18)}
+button.yes{background:var(--rose);color:var(--night);border-color:var(--rose);font-weight:600}
+button.yes:hover{background:var(--blush);transform:scale(1.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#answer{display:none;max-width:32rem;margin-top:2rem}
+#answer.show{display:block;animation:fade 1.4s both}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="petals" aria-hidden="true"></canvas>
+<main>
+
+  <!-- ТЕКСТ: заголовок -->
+  <section>
+    <h1>Любимая моя,<br>давай поговорим?❤️</h1>
+    <p class="sub">Этим небольшим письмом я хочу сказать тебе, как сильно ты мне важна</p>
+    <p class="heart-line">♥ ♥ ♥</p>
+    <span class="hint">листай вниз ↓</span>
+  </section>
+
+  <!-- ФОТО: положи файлы photos/1.jpg ... 5.jpg. Нужно больше? Скопируй блок <figure> и увеличь номер -->
+  <section>
+    <h2>Наши моменты</h2>
+    <div class="gallery">
+      <figure class="frame">
+        <div class="photo"><span>фото 1</span><img src="photos/1.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption>Тот самый день ❤️</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="photo"><span>фото 2</span><img src="photos/2.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption>Когда мы смеялись ❤️</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="photo"><span>фото 3</span><img src="photos/3.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption>Я это помню ❤️</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="photo"><span>фото 4</span><img src="photos/4.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption>Наш любимый Ростов ❤️❤️</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="photo"><span>фото 5</span><img src="photos/5.jpg" alt="" onerror="this.remove()"></div>
+        <figcaption>Просто мы и выдра 😆❤️</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ТЕКСТ: письмо (открывается по кнопке) -->
+  <section id="letterSec">
+    <div class="envelope" id="envelope">
+      <div class="env-wrap" id="envWrap" role="button" tabindex="0" aria-label="Открыть письмо">
+        <div class="back"></div>
+        <div class="paper">Для Кати</div>
+        <div class="front"></div>
+        <div class="flap"></div>
+        <div class="seal">♥</div>
+      </div>
+      <button class="open-btn" id="openBtn">Открыть письмо</button>
+    </div>
+    <div class="letter" id="letter">
+      <h2>Несколько слов для тебя</h2>
+      <p>Зайка, я хочу напомнить и сказать тебе несколько важных вещей.</p>
+      <p>Эти три с половиной месяца с моей ногой были тяжёлыми для нас обоих. Я не мог быть рядом тогда, когда ты нуждалась во мне: гулять с тобой, помогать, делать приятные вещи. Я знаю, что из-за последних событий в семье тебе очень сильно тяжело и не хватает моей поддержки. Мне очень жаль, что так вышло, я по сей день виню себя за все случившееся.</p>
+      <p>Я не хочу оправдываться и не прошу забыть всё. Я понимаю твои чувства, они полностью оправданы. Из-за этой ситуации я не мог тебе подарить столько тепла, сколько ты заслуживаешь. Это моя ответственность, а не твоя. Но хочу, чтобы ты помнила всегда, что я всегда тебя поддерживаю, всегда на твоей стороне, чтобы в жизни не приключилось. Даже тогда, когда я не могу быть с тобой рядышком.</p>
+      <p>Гипс сняли, и я иду на поправку. Мне нужен ещё примерно месяц, чтобы снова уверенно ходить. Но я никогда не хотел ждать этого, чтобы быть рядом по-настоящему: я на протяжении всего времени старался и буду стараться выслушать тебя, писать, поддержать, помочь с учебой и ждать тебя всегда-всегда в гости. Я очень надеюсь, что через месяц мы сможем полноценно гулять, проводить время вместе и я смогу заботиться о тебе так, как я делал это на протяжении всех лет (И ДАЖЕ ЛУЧШЕ, НАДЕЮСЬ), и чтобы мы вместе начали строить наше будущее именно так, как я мечтал всё это время. Хочу дарить тебе только сказку ту, которую ты заслуживаешь ❤️</p>
+      <p>Мне очень хочется найти с тобой общий язык. Хочу, чтобы ты знала, что все произошедшее никогда не отменит моих чувств к тебе, моей любви. Я прошу дать мне шанс, дать мне время, чтобы я смог полноценно восстановить свои прежние силы и вновь проявить себя и показать свою любовь к тебе, ведь ты для меня все эти три года была и есть очень дорогим и важным человеком. Я не идеален и несовершенен, но я буду всегда стремиться в нашем будущем, чтобы стать для тебя надежной опорой и любовью.</p>
+      <p>Я знаю, что есть ситуации, где наши мнения расходятся, где мы спорим, где возникают недопонимания и, к сожалению ссоры. Потому что у каждого есть свое мнение и это важно. Но верю, что цель в этой жизни у нас с тобой одна - и это любовь. Я знаю, что от ссоры не уйти, но хочу, чтобы даже в дни, когда между нами есть напряжение или мы не рядом, то моя ЛЮБОВЬ к тебе никуда не девается, потом что ты МОЯ и только МОЯ девочка. ❤️</p>
+      <p>Я очень сильно люблю тебя и хочу, чтобы дальше мы были вместе ❤️</p>
+      <p class="sign">Твой Илья</p>
+    </div>
+  </section>
+
+  <!-- ТЕКСТ: обещания -->
+  <section>
+    <h2>Что я обещаю</h2>
+    <ul class="reasons">
+      <li>Всегда слушать тебя и никогда не обижать 😍</li>
+      <li>Всегда говорить, когда мне тяжело, никогда не обманывать тебя и быть честным на все 💯</li>
+      <li>Быть рядом и никогда не подводить 💞</li>
+      <li>Совсем скоро вернуть наши прогулки и быть рядом максимальное количество времени 😘</li>
+      <li>Заботиться о тебе делами, а не только словами 😘</li>
+    </ul>
+  </section>
+
+  <!-- ТЕКСТ: за что люблю -->
+  <section>
+    <h2>За что я тебя люблю 💞</h2>
+    <ul class="reasons">
+      <li>За твою целеустремленность и стремление становится лучше и лучше, ты - мое вдохновение становится все лучше и лучше 💞</li>
+      <li>За твою улыбку, увидя которую я становлюсь самым счастливым человеком на свете 💞</li>
+      <li>За то, что рядом с тобой я становлюсь лучше 💞</li>
+      <li>За наши разговоры после которых всегда становилось легче 💞</li>
+      <li>Просто за то, что ты — это ты, моя любимая девочка 💞</li>
+    </ul>
+  </section>
+
+  <!-- ТЕКСТ: финальный вопрос -->
+  <section class="question">
+    <h2>И последнее</h2>
+    <p class="big">Ты согласишься поговорить со мной, когда будешь готова?</p>
+    <div class="btns">
+      <button class="yes" id="yes">Да, давай поговорим</button>
+      <button id="think">Мне нужно время</button>
+    </div>
+    <p id="answer"></p>
+  </section>
+
+</main>
+
+<script>
+/* ТЕКСТ: ответы после нажатия кнопок */
+const ANSWERS = {
+  yes: "Спасибо, зайка. Жду тебя. Я тебя выслушаю, а ты меня. Люблю тебя очень очень сильно ♥",
+  think: "Я понимаю, что тебе тяжело и не буду тебя торопить. Ты можешь написать или придти ко мне в любой момент ♥"
+};
+const answer = document.getElementById('answer');
+function show(key){
+  answer.textContent = ANSWERS[key];
+  answer.className = 'show';
+  answer.style.fontSize = '1.5rem';
+  answer.style.fontStyle = 'italic';
+  if (key === 'yes') burst();
+}
+document.getElementById('yes').onclick = () => show('yes');
+document.getElementById('think').onclick = () => show('think');
+
+/* Письмо */
+const envWrap=document.getElementById('envWrap'), envelope=document.getElementById('envelope'),
+      letter=document.getElementById('letter'), openBtn=document.getElementById('openBtn');
+letter.querySelectorAll('p').forEach((p,i)=>p.style.setProperty('--i',i));
+let opened=false;
+function openLetter(){
+  if(opened) return; opened=true;
+  envWrap.classList.add('open'); openBtn.style.visibility='hidden';
+  setTimeout(()=>envelope.classList.add('gone'),1700);
+  setTimeout(()=>{envelope.style.display='none';letter.classList.add('show');
+    letter.scrollIntoView({behavior:'smooth',block:'start'});},2300);
+}
+openBtn.onclick=openLetter; envWrap.onclick=openLetter;
+envWrap.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openLetter()};
+
+/* Лепестки */
+const c = document.getElementById('petals'), x = c.getContext('2d');
+let W, H, P = [];
+function resize(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+addEventListener('resize', resize); resize();
+const mk = (y) => ({
+  x: Math.random()*W, y: y ?? Math.random()*H, s: 6+Math.random()*9,
+  v: .3+Math.random()*.6, d: Math.random()*6, r: Math.random()*6,
+  a: .25+Math.random()*.4
+});
+for (let i = 0; i < 28; i++) P.push(mk());
+function petal(p){
+  x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.globalAlpha = p.a;
+  x.fillStyle = '#e8a6b6'; x.beginPath();
+  x.ellipse(0,0,p.s,p.s*.55,0,0,6.3); x.fill(); x.restore();
+}
+function heart(p){
+  x.save(); x.translate(p.x,p.y); x.globalAlpha = p.a; x.fillStyle = '#ff8fa8';
+  x.font = p.s*3+'px serif'; x.fillText('♥',0,0); x.restore();
+}
+let hearts = [];
+function burst(){
+  for (let i = 0; i < 60; i++)
+    hearts.push({x:innerWidth/2, y:innerHeight*.7, vx:(Math.random()-.5)*7, vy:-3-Math.random()*6, s:4+Math.random()*8, a:1});
+}
+function tick(){
+  x.clearRect(0,0,W,H);
+  P.forEach(p => {
+    p.y += p.v; p.d += .01; p.x += Math.sin(p.d)*.6; p.r += .01;
+    if (p.y > H+20) Object.assign(p, mk(-20));
+    petal(p);
+  });
+  hearts = hearts.filter(h => h.a > 0);
+  hearts.forEach(h => { h.x += h.vx; h.y += h.vy; h.vy += .12; h.a -= .008; heart({x:h.x,y:h.y,s:h.s,a:Math.max(h.a,0)}); });
+  requestAnimationFrame(tick);
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tick();
+</script>
+</body>
+</html>
